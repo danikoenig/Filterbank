@@ -8,6 +8,7 @@ Signalfluss von links nach rechts: Input mit Drive, Filter 1, Serial/Parallel-Bl
 - Serial/Parallel-Regler und Stereo-Spread (linker und rechter Kanal werden gegeneinander verstimmt)
 - Saturation mit vier Typen (Soft, Tube, Fold, Hard)
 - LFO mit Host-Tempo-Sync, Envelope Follower, je mit Amount auf beide Filter
+- No-Input-Modus: internes Rauschen (Off / Auto / On) plus Feedback vom Ausgang zum Eingang
 
 Installation: siehe INSTALL.txt. Build: GitHub Actions (siehe .github/workflows/build.yml).
 

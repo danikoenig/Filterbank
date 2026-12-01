@@ -13,6 +13,9 @@ namespace ParamID
     inline constexpr const char* satAmt = "satamt";
     inline constexpr const char* out = "out";
     inline constexpr const char* mix = "mix";
+    inline constexpr const char* noiseMode = "noisemode";
+    inline constexpr const char* noise = "noise";
+    inline constexpr const char* feedback = "feedback";
     inline constexpr const char* lfoRate = "lforate";
     inline constexpr const char* lfoSync = "lfosync";
     inline constexpr const char* lfoDiv = "lfodiv";
@@ -66,7 +69,8 @@ private:
     double lfoPhase = 0.0, lastPhase = 0.0;
     float envState = 0.0f, shValue = 0.0f;
     juce::Random rng;
-    juce::SmoothedValue<float> smDrive, smF1, smF2, smR1, smR2, smS1, smS2, smRoute, smSat, smOut, smMix, smSpread;
+    float quietSec = 0.0f;
+    juce::SmoothedValue<float> smNoise, smFb, smDrive, smF1, smF2, smR1, smR2, smS1, smS2, smRoute, smSat, smOut, smMix, smSpread;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (FilterbankProcessor)
 };

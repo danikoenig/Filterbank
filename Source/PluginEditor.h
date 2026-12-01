@@ -27,12 +27,12 @@ private:
     FilterbankLookAndFeel look;
     std::vector<std::unique_ptr<Knob>> knobs;
     std::vector<Section> sections;
-    Knob *drive, *f1, *r1, *s1, *f2, *r2, *s2, *route, *spread, *satAmt, *mix, *out,
+    Knob *drive, *f1, *r1, *s1, *f2, *r2, *s2, *route, *spread, *satAmt, *mix, *out, *noiseK, *fbK,
          *lfoRate, *lfoTo1, *lfoTo2, *envAtk, *envRel, *envTo1, *envTo2;
 
-    juce::ComboBox satType, lfoDiv, lfoShape;
+    juce::ComboBox satType, lfoDiv, lfoShape, noiseMode;
     juce::TextButton lfoSync { "SYNC" };
-    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> satAtt, divAtt, shapeAtt;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> satAtt, divAtt, shapeAtt, noiseAtt;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> syncAtt;
 
     juce::Rectangle<int> flowRow;

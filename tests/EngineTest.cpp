@@ -35,5 +35,17 @@ int main()
     float v = run (sat, 200);
     check ("Saturation bleibt endlich und begrenzt", std::isfinite (v) && v < 2.0f);
     for (int t = 0; t < 4; ++t) { fb::Params q = sat; q.satType = t; q.route = 0.5f; q.r2 = 0.95f; float r = run (q, 300); check ("Saturationstyp stabil", std::isfinite (r) && r < 4.0f); }
+    // No-Input: Rauschen erzeugt Signal bei stillem Eingang, Feedback bleibt stabil
+    {
+        fb::Params q; q.f1 = 1500; q.r1 = 0.9f; q.f2 = 3000; q.r2 = 0.9f; q.noise = 0.5f; q.s1 = 0.5f; q.s2 = 0.5f;
+        auto runSilent = [&] (fb::Params pp) { fb::Engine e; e.prepare (sr); std::vector<float> x ((size_t) n, 0.0f); float* d[1] = { x.data() }; e.process (d, 1, n, pp);
+            bool fin = true; float mx = 0; for (float v : x) { fin = fin && std::isfinite (v); mx = std::max (mx, std::abs (v)); } return std::pair<bool, float> (fin, mx); };
+        auto a = runSilent (q);
+        check ("Noise bei stillem Eingang hoerbar", a.first && a.second > 0.01f);
+        q.feedback = 1.0f; auto b = runSilent (q);
+        check ("Feedback 100 % stabil und begrenzt", b.first && b.second < 8.0f);
+        q.noise = 0.0f; auto c = runSilent (q);
+        check ("Ohne Noise und Eingang bleibt es still", c.first && c.second < 1e-6f);
+    }
     return fails;
 }

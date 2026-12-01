@@ -2,6 +2,7 @@
 #include <array>
 #include <cmath>
 #include <algorithm>
+#include <cstdint>
 
 // DSP-Kern ohne JUCE-Abhaengigkeit (testbar). Signalfluss wie die Oberflaeche, von links nach rechts:
 // Input-Drive -> Filter 1 -> (seriell / parallel) -> Filter 2 -> Saturation -> Mix / Output
@@ -18,6 +19,8 @@ namespace fb
         float satAmt = 0.0f;                  // 0..1
         float outDb = 0.0f;
         float mix = 1.0f;
+        float noise = 0.0f;                   // Pegel des internen Rauschens (0..1), schon mit Auto-Erkennung verrechnet
+        float feedback = 0.0f;                // Rueckkopplung vom Ausgang der Filter/Saturation zum Eingang, 0..1
         // Modulation (Oktaven pro voller Modulation = 4)
         float lfo = 0.0f;                     // -1..1, vom Prozessor berechnet
         float env = 0.0f;                     // 0..1, vom Prozessor berechnet
@@ -69,11 +72,12 @@ namespace fb
         void prepare (double sampleRate)
         {
             sr = (float) sampleRate;
+            ch[0].rng = 22222u; ch[1].rng = 987654321u;
             reset();
         }
         void reset()
         {
-            for (auto& c : ch) { c.a.reset(); c.b.reset(); c.b2.reset(); c.dc = 0.0f; }
+            for (auto& c : ch) { c.a.reset(); c.b.reset(); c.b2.reset(); c.dc = 0.0f; c.fb = 0.0f; }
         }
 
         // Verarbeitet einen Block (1 oder 2 Kanaele), in-place
@@ -100,6 +104,8 @@ namespace fb
                 {
                     const float dry = x[i];
                     float s = std::tanh (dry * drive) * driveComp;
+                    s += p.noise * 0.5f * st.white();                       // internes Rauschen (Sherman ohne Input)
+                    s += p.feedback * 1.1f * std::tanh (st.fb);              // Rueckkopplung, begrenzt
 
                     const float y1 = st.a.process (s, g1, k1, p.s1);
                     const float ySer = st.b.process (y1, g2, k2, p.s2);
@@ -115,6 +121,7 @@ namespace fb
                     // DC entfernen (Tube-Asymmetrie, hohe Resonanz)
                     st.dc += 0.0005f * (y - st.dc);
                     y -= st.dc;
+                    st.fb = y;
 
                     x[i] = (dry * (1.0f - p.mix) + y * p.mix) * out;
                 }
@@ -122,7 +129,8 @@ namespace fb
         }
 
     private:
-        struct Chan { SVF a, b, b2; float dc = 0.0f; };
+        struct Chan { SVF a, b, b2; float dc = 0.0f, fb = 0.0f; uint32_t rng = 22222u;
+            float white() { rng ^= rng << 13; rng ^= rng >> 17; rng ^= rng << 5; return (float) (int32_t) rng * 4.6566129e-10f; } };
         std::array<Chan, 2> ch {};
         float sr = 44100.0f;
 

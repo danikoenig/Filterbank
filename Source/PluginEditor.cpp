@@ -16,6 +16,8 @@ FilterbankEditor::FilterbankEditor (FilterbankProcessor& p) : juce::AudioProcess
     setLookAndFeel (&look);
 
     drive  = &addKnob (ParamID::drive, "DRIVE", [] (double v) { return dbText (v); });
+    noiseK = &addKnob (ParamID::noise, "NOISE", pctText);
+    fbK    = &addKnob (ParamID::feedback, "FEEDBACK", pctText);
     f1     = &addKnob (ParamID::f1, "FREQ", hzText);
     r1     = &addKnob (ParamID::r1, "RES", pctText);
     s1     = &addKnob (ParamID::s1, "SHAPE", shapeText);
@@ -36,17 +38,19 @@ FilterbankEditor::FilterbankEditor (FilterbankProcessor& p) : juce::AudioProcess
     envTo2 = &addKnob (ParamID::envTo2, "> FILTER 2", amtText);
 
     satType.addItemList ({ "Soft", "Tube", "Fold", "Hard" }, 1);
+    noiseMode.addItemList ({ "No Input: Off", "No Input: Auto", "No Input: On" }, 1);
     lfoShape.addItemList ({ "Sine", "Tri", "Saw", "Square", "S&H" }, 1);
     lfoDiv.addItemList ({ "1/1", "1/2", "1/4", "1/8", "1/16", "1/4 T", "1/8 T", "1/4 .", "1/8 ." }, 1);
-    for (auto* c : { &satType, &lfoDiv, &lfoShape }) addAndMakeVisible (c);
+    for (auto* c : { &satType, &lfoDiv, &lfoShape, &noiseMode }) addAndMakeVisible (c);
     lfoSync.setClickingTogglesState (true);
     addAndMakeVisible (lfoSync);
     satAtt   = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, ParamID::satType, satType);
+    noiseAtt = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, ParamID::noiseMode, noiseMode);
     divAtt   = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, ParamID::lfoDiv, lfoDiv);
     shapeAtt = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, ParamID::lfoShape, lfoShape);
     syncAtt  = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (proc.apvts, ParamID::lfoSync, lfoSync);
 
-    setSize (1250, 436);
+    setSize (1366, 436);
     startTimerHz (30);
 }
 
@@ -88,7 +92,8 @@ void FilterbankEditor::resized()
     int x = 16;
     auto sec = [&] (const juce::String& t, int w) { sections.push_back ({ t, { x, top, w, h } }); x += w + gap; return sections.back().r; };
 
-    auto inR = sec ("INPUT", 120);   layoutKnobs (inR.withTrimmedTop (36).withTrimmedBottom (28), { drive });
+    auto inR = sec ("INPUT", 236);   layoutKnobs (inR.withTrimmedTop (36).withTrimmedBottom (46), { drive, noiseK, fbK });
+    noiseMode.setBounds (inR.withTrimmedTop (h - 42).reduced (14, 8).withHeight (26));
     auto f1R = sec ("FILTER 1", 236); layoutKnobs (f1R.withTrimmedTop (36).withTrimmedBottom (28), { f1, r1, s1 });
     auto roR = sec ("ROUTING", 176);  layoutKnobs (roR.withTrimmedTop (36).withTrimmedBottom (28), { route, spread });
     auto f2R = sec ("FILTER 2", 236); layoutKnobs (f2R.withTrimmedTop (36).withTrimmedBottom (28), { f2, r2, s2 });
@@ -100,7 +105,7 @@ void FilterbankEditor::resized()
 
     // untere Reihe: LFO und Envelope Follower
     const int by = top + h + 14, bh = 118;
-    juce::Rectangle<int> lfoR (16, by, 700, bh), envR (16 + 700 + gap, by, getWidth() - 32 - 700 - gap, bh);
+    juce::Rectangle<int> lfoR (16, by, 760, bh), envR (16 + 760 + gap, by, getWidth() - 32 - 760 - gap, bh);
     sections.push_back ({ "LFO", lfoR }); sections.push_back ({ "ENVELOPE FOLLOWER", envR });
     auto la = lfoR.withTrimmedTop (22);
     auto ctrl = la.removeFromLeft (132).reduced (8, 6);

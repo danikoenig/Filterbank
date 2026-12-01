@@ -26,6 +26,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout FilterbankProcessor::createL
     v.push_back (std::make_unique<P> (ParameterID { ParamID::satAmt, 1 }, "Saturation", unit, 0.0f));
     v.push_back (std::make_unique<P> (ParameterID { ParamID::out, 1 }, "Output", NormalisableRange<float> (-24.0f, 12.0f), 0.0f));
     v.push_back (std::make_unique<P> (ParameterID { ParamID::mix, 1 }, "Mix", unit, 1.0f));
+    v.push_back (std::make_unique<AudioParameterChoice> (ParameterID { ParamID::noiseMode, 1 }, "No-Input Noise", StringArray { "Off", "Auto", "On" }, 1));
+    v.push_back (std::make_unique<P> (ParameterID { ParamID::noise, 1 }, "Noise Level", unit, 0.3f));
+    v.push_back (std::make_unique<P> (ParameterID { ParamID::feedback, 1 }, "Feedback", unit, 0.0f));
     v.push_back (std::make_unique<P> (ParameterID { ParamID::lfoRate, 1 }, "LFO Rate", NormalisableRange<float> (0.02f, 40.0f, 0.0f, 0.35f), 1.0f));
     v.push_back (std::make_unique<AudioParameterBool> (ParameterID { ParamID::lfoSync, 1 }, "LFO Sync", false));
     StringArray divs; for (auto* d : kDivNames) divs.add (d);
@@ -57,7 +60,7 @@ void FilterbankProcessor::prepareToPlay (double sampleRate, int)
 {
     sr = sampleRate;
     engine.prepare (sampleRate);
-    for (auto* s : { &smDrive, &smF1, &smF2, &smR1, &smR2, &smS1, &smS2, &smRoute, &smSat, &smOut, &smMix, &smSpread })
+    for (auto* s : { &smNoise, &smFb, &smDrive, &smF1, &smF2, &smR1, &smR2, &smS1, &smS2, &smRoute, &smSat, &smOut, &smMix, &smSpread })
         s->reset (sampleRate, 0.03);
     smDrive.setCurrentAndTargetValue (get (ParamID::drive));
     smF1.setCurrentAndTargetValue (get (ParamID::f1));   smF2.setCurrentAndTargetValue (get (ParamID::f2));
@@ -68,7 +71,8 @@ void FilterbankProcessor::prepareToPlay (double sampleRate, int)
     smOut.setCurrentAndTargetValue (get (ParamID::out));
     smMix.setCurrentAndTargetValue (get (ParamID::mix));
     smSpread.setCurrentAndTargetValue (get (ParamID::spread));
-    envState = 0.0f; lfoPhase = 0.0;
+    smNoise.setCurrentAndTargetValue (0.0f); smFb.setCurrentAndTargetValue (get (ParamID::feedback));
+    quietSec = 0.0f; envState = 0.0f; lfoPhase = 0.0;
 }
 
 void FilterbankProcessor::processBlock (juce::AudioBuffer<float>& buf, juce::MidiBuffer&)
@@ -78,6 +82,9 @@ void FilterbankProcessor::processBlock (juce::AudioBuffer<float>& buf, juce::Mid
     const int numCh = juce::jmin (2, buf.getNumChannels());
     if (n == 0 || numCh == 0) return;
 
+    float peak0 = 0.0f;
+    for (int c = 0; c < numCh; ++c) peak0 = juce::jmax (peak0, buf.getMagnitude (c, 0, n));
+
     // Host-Tempo fuer den LFO-Sync
     double bpm = 120.0, ppq = 0.0; bool havePpq = false;
     if (auto* ph = getPlayHead())
@@ -86,6 +93,13 @@ void FilterbankProcessor::processBlock (juce::AudioBuffer<float>& buf, juce::Mid
             if (auto b = pos->getBpm()) bpm = *b;
             if (auto q = pos->getPpqPosition()) { ppq = *q; havePpq = pos->getIsPlaying(); }
         }
+
+    // No-Input-Rauschen: Off / Auto (nur wenn der Eingang still ist) / On
+    const int nMode = (int) get (ParamID::noiseMode);
+    quietSec = peak0 < 0.0003f ? quietSec + (float) ((double) n / sr) : 0.0f;
+    const bool noiseOn = nMode == 2 || (nMode == 1 && quietSec > 0.05f);
+    smNoise.setTargetValue (noiseOn ? get (ParamID::noise) : 0.0f);
+    smFb.setTargetValue (get (ParamID::feedback));
 
     // Hüllkurvenfolger (Block-Mittel, Attack/Release in ms)
     float peak = 0.0f;
@@ -144,6 +158,7 @@ void FilterbankProcessor::processBlock (juce::AudioBuffer<float>& buf, juce::Mid
         p.r1 = smR1.skip (len); p.r2 = smR2.skip (len); p.s1 = smS1.skip (len); p.s2 = smS2.skip (len);
         p.route = smRoute.skip (len); p.satAmt = smSat.skip (len); p.outDb = smOut.skip (len);
         p.mix = smMix.skip (len); p.spreadOct = smSpread.skip (len);
+        p.noise = smNoise.skip (len); p.feedback = smFb.skip (len);
         float* ptrs[2] = { chans[0] + pos, chans[1] ? chans[1] + pos : nullptr };
         engine.process (ptrs, numCh, len, p);
     }
