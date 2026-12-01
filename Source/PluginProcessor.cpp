@@ -14,19 +14,19 @@ juce::AudioProcessorValueTreeState::ParameterLayout FilterbankProcessor::createL
     auto bip = NormalisableRange<float> (-1.0f, 1.0f);
 
     v.push_back (std::make_unique<P> (ParameterID { ParamID::drive, 1 }, "Drive", NormalisableRange<float> (0.0f, 36.0f), 0.0f));
-    v.push_back (std::make_unique<P> (ParameterID { ParamID::f1, 1 }, "Filter 1 Freq", hz, 800.0f));
+    v.push_back (std::make_unique<P> (ParameterID { ParamID::f1, 1 }, "Filter 1 Freq", hz, 20000.0f));
     v.push_back (std::make_unique<P> (ParameterID { ParamID::r1, 1 }, "Filter 1 Res", unit, 0.3f));
     v.push_back (std::make_unique<P> (ParameterID { ParamID::s1, 1 }, "Filter 1 Shape", unit, 0.0f));
-    v.push_back (std::make_unique<P> (ParameterID { ParamID::f2, 1 }, "Filter 2 Freq", hz, 2000.0f));
+    v.push_back (std::make_unique<P> (ParameterID { ParamID::f2, 1 }, "Filter 2 Freq", hz, 20.0f));
     v.push_back (std::make_unique<P> (ParameterID { ParamID::r2, 1 }, "Filter 2 Res", unit, 0.3f));
-    v.push_back (std::make_unique<P> (ParameterID { ParamID::s2, 1 }, "Filter 2 Shape", unit, 0.0f));
+    v.push_back (std::make_unique<P> (ParameterID { ParamID::s2, 1 }, "Filter 2 Shape", unit, 1.0f));
     v.push_back (std::make_unique<P> (ParameterID { ParamID::route, 1 }, "Serial/Parallel", unit, 0.0f));
     v.push_back (std::make_unique<P> (ParameterID { ParamID::spread, 1 }, "Stereo Spread", NormalisableRange<float> (-2.0f, 2.0f), 0.0f));
     v.push_back (std::make_unique<AudioParameterChoice> (ParameterID { ParamID::satType, 1 }, "Saturation Type", StringArray { "Soft", "Tube", "Fold", "Hard" }, 0));
     v.push_back (std::make_unique<P> (ParameterID { ParamID::satAmt, 1 }, "Saturation", unit, 0.0f));
     v.push_back (std::make_unique<P> (ParameterID { ParamID::out, 1 }, "Output", NormalisableRange<float> (-24.0f, 12.0f), 0.0f));
     v.push_back (std::make_unique<P> (ParameterID { ParamID::mix, 1 }, "Mix", unit, 1.0f));
-    v.push_back (std::make_unique<AudioParameterChoice> (ParameterID { ParamID::noiseMode, 1 }, "No-Input Noise", StringArray { "Off", "Auto", "On" }, 1));
+    v.push_back (std::make_unique<AudioParameterChoice> (ParameterID { ParamID::noiseMode, 1 }, "No-Input Noise", StringArray { "Off", "Auto", "On" }, 0));
     v.push_back (std::make_unique<P> (ParameterID { ParamID::noise, 1 }, "Noise Level", unit, 0.3f));
     v.push_back (std::make_unique<P> (ParameterID { ParamID::feedback, 1 }, "Feedback", unit, 0.0f));
     v.push_back (std::make_unique<P> (ParameterID { ParamID::lfoRate, 1 }, "LFO Rate", NormalisableRange<float> (0.02f, 40.0f, 0.0f, 0.35f), 1.0f));

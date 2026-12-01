@@ -35,6 +35,13 @@ int main()
     float v = run (sat, 200);
     check ("Saturation bleibt endlich und begrenzt", std::isfinite (v) && v < 2.0f);
     for (int t = 0; t < 4; ++t) { fb::Params q = sat; q.satType = t; q.route = 0.5f; q.r2 = 0.95f; float r = run (q, 300); check ("Saturationstyp stabil", std::isfinite (r) && r < 4.0f); }
+    // Init-Zustand ist neutral: Filter 1 LP offen, Filter 2 HP offen, Drive 0
+    {
+        fb::Params ini; ini.f1 = 20000; ini.r1 = 0.3f; ini.s1 = 0.0f; ini.f2 = 20; ini.r2 = 0.3f; ini.s2 = 1.0f;
+        const float ref = 0.25f / std::sqrt (2.0f);
+        for (float f : { 60.0f, 250.0f, 1000.0f, 5000.0f, 12000.0f })
+        { float r = run (ini, f); std::printf ("init %6.0f Hz: %.2f dB\n", f, 20.0f * std::log10 (r / ref)); check ("Init neutral (+-1.0 dB)", std::abs (20.0f * std::log10 (r / ref)) < 1.0f); }
+    }
     // No-Input: Rauschen erzeugt Signal bei stillem Eingang, Feedback bleibt stabil
     {
         fb::Params q; q.f1 = 1500; q.r1 = 0.9f; q.f2 = 3000; q.r2 = 0.9f; q.noise = 0.5f; q.s1 = 0.5f; q.s2 = 0.5f;

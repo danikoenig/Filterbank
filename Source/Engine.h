@@ -31,7 +31,7 @@ namespace fb
         float ic1 = 0.0f, ic2 = 0.0f;
         void reset() { ic1 = ic2 = 0.0f; }
 
-        static float softClip (float x) { return x / (1.0f + std::abs (x) * 0.5f); }
+        static float softClip (float x) { return x / std::sqrt (1.0f + 0.1f * x * x); }
 
         // shape: 0 = LP, 0.5 = BP, 1 = HP (Ueberblendung)
         inline float process (float x, float g, float k, float shape)
@@ -100,7 +100,8 @@ namespace fb
                 for (int i = 0; i < n; ++i)
                 {
                     const float dry = x[i];
-                    float s = std::tanh (dry * drive) * driveComp;
+                    const float dAmt = std::min (1.0f, p.driveDb / 6.0f);          // bei 0 dB Drive voellig sauber, ab 6 dB voll gesaettigt
+                    float s = (1.0f - dAmt) * dry + dAmt * std::tanh (dry * drive) * driveComp;
                     s += p.noise * 0.5f * st.white();                       // internes Rauschen (Sherman ohne Input)
                     s += p.feedback * 1.1f * std::tanh (st.fb);              // Rueckkopplung, begrenzt
 

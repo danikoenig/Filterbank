@@ -1,4 +1,6 @@
-# Filterbank v1.0.0
+# Filterbank v1.0.1
+
+Neutraler Init-Zustand: beide Filter ganz offen (Filter 1 Lowpass 20 kHz, Filter 2 Highpass 20 Hz), Drive 0 dB laesst das Signal unveraendert durch, No Input steht auf Off. Die Filter bleiben bei niedrigen Pegeln sauber (sanftere Saettigung im Filterkern).
 
 Breiter Stereo-Filter mit Distortion. Signalfluss von links nach rechts: Input (Drive, Noise, Feedback), Filter 1, Serial/Parallel, Filter 2, Saturation, Output.
 

@@ -29,7 +29,7 @@ CONTENT = {
     ("DRIVE", "0 to 36 dB of gain into a soft saturator before the filters. The level is compensated, so driving it adds colour more than volume."),
     ("NOISE", "Level of the internal noise generator."),
     ("FEEDBACK", "Sends the output (after the saturation) back to the input. With high resonance this makes the filters sing and self-oscillate. The loop is limited, so it stays stable."),
-    ("No Input menu", "<b>Off</b>: no noise. <b>Auto</b>: noise only while the input is silent (like pulling the cable on the hardware). <b>On</b>: noise is always added."),
+    ("No Input menu", "<b>Off</b> (default): no noise. <b>Auto</b>: noise only while the input is silent (like pulling the cable on the hardware). <b>On</b>: noise is always added."),
   ]),
   ("#4d8dff", "FILTER 1 AND FILTER 2", [
     ("FREQ", "Cutoff or centre frequency, 20 Hz to 20 kHz."),
@@ -64,6 +64,7 @@ CONTENT = {
    ("Self-playing noise", "No input. Mode On, NOISE 60 %, FEEDBACK 70 %, RES 90 % on both filters, LFO S&amp;H to Filter 1 and 2. Record the result and sample it."),
  ],
  "tips": [
+   "Init is neutral: Filter 1 is a fully open lowpass (20 kHz), Filter 2 a fully open highpass (20 Hz), Drive 0 dB, Saturation 0, No Input off. The plugin passes the signal unchanged until you turn something. Start by raising DRIVE or lowering FREQ.",
    "All settings can be automated.",
    "On very high RES and FEEDBACK the sound gets loud. Check OUTPUT first.",
    "Double-click a knob to reset it to the default.",
@@ -94,7 +95,7 @@ CONTENT = {
     ("DRIVE", "0 bis 36 dB Verstärkung in einen weichen Sättiger vor den Filtern. Der Pegel wird ausgeglichen, mehr Drive bringt also eher Farbe als Lautstärke."),
     ("NOISE", "Pegel des internen Rauschgenerators."),
     ("FEEDBACK", "Schickt den Ausgang (nach der Saturation) zurück an den Eingang. Bei hoher Resonanz fangen die Filter an zu singen und zu schwingen. Die Schleife ist begrenzt und bleibt stabil."),
-    ("Menü No Input", "<b>Off</b>: kein Rauschen. <b>Auto</b>: Rauschen nur, solange der Eingang still ist (wie das Kabel ziehen bei der Hardware). <b>On</b>: Rauschen immer dazu."),
+    ("Menü No Input", "<b>Off</b> (Standard): kein Rauschen. <b>Auto</b>: Rauschen nur, solange der Eingang still ist (wie das Kabel ziehen bei der Hardware). <b>On</b>: Rauschen immer dazu."),
   ]),
   ("#4d8dff", "FILTER 1 UND FILTER 2", [
     ("FREQ", "Eck- oder Mittenfrequenz, 20 Hz bis 20 kHz."),
@@ -129,6 +130,7 @@ CONTENT = {
    ("Selbstspielendes Rauschen", "Kein Input. Modus On, NOISE 60 %, FEEDBACK 70 %, RES 90 % bei beiden Filtern, LFO S&amp;H auf Filter 1 und 2. Das Ergebnis aufnehmen und sampeln."),
  ],
  "tips": [
+   "Init ist neutral: Filter 1 ist ein ganz offener Lowpass (20 kHz), Filter 2 ein ganz offener Highpass (20 Hz), Drive 0 dB, Saturation 0, No Input aus. Das Plugin lässt das Signal unverändert durch, bis du etwas drehst. Fang mit DRIVE hoch oder FREQ runter an.",
    "Alle Einstellungen lassen sich automatisieren.",
    "Bei sehr hoher RES und hohem FEEDBACK wird der Sound laut. Zuerst OUTPUT prüfen.",
    "Doppelklick auf einen Knopf setzt ihn auf den Standardwert zurück.",
