@@ -21,11 +21,8 @@ namespace fb
         float mix = 1.0f;
         float noise = 0.0f;                   // Pegel des internen Rauschens (0..1), schon mit Auto-Erkennung verrechnet
         float feedback = 0.0f;                // Rueckkopplung vom Ausgang der Filter/Saturation zum Eingang, 0..1
-        // Modulation (Oktaven pro voller Modulation = 4)
-        float lfo = 0.0f;                     // -1..1, vom Prozessor berechnet
-        float env = 0.0f;                     // 0..1, vom Prozessor berechnet
-        float lfoTo1 = 0.0f, lfoTo2 = 0.0f;   // -1..1
-        float envTo1 = 0.0f, envTo2 = 0.0f;   // -1..1
+        // Modulation der Filterfrequenzen (-1..1, 1 = 4 Oktaven), vom Prozessor aus LFO, Envelope, ADSR und Matrix summiert
+        float mod1 = 0.0f, mod2 = 0.0f;
     };
 
     // TPT-Zustandsvariablenfilter (Zavalishin) mit weicher Saettigung im Band-Zustand
@@ -94,8 +91,8 @@ namespace fb
             {
                 auto& st = ch[(size_t) c];
                 const float side = numCh > 1 ? (c == 0 ? -0.5f : 0.5f) : 0.0f;
-                const float oct1 = side * p.spreadOct + 4.0f * (p.lfo * p.lfoTo1 + p.env * p.envTo1);
-                const float oct2 = side * p.spreadOct + 4.0f * (p.lfo * p.lfoTo2 + p.env * p.envTo2);
+                const float oct1 = side * p.spreadOct + 4.0f * p.mod1;
+                const float oct2 = side * p.spreadOct + 4.0f * p.mod2;
                 const float g1 = coeff (p.f1 * std::exp2 (oct1));
                 const float g2 = coeff (p.f2 * std::exp2 (oct2));
 

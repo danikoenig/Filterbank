@@ -1,5 +1,6 @@
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
+#include <juce_dsp/juce_dsp.h>
 #include "Engine.h"
 
 namespace ParamID
@@ -26,6 +27,18 @@ namespace ParamID
     inline constexpr const char* envRel = "envrel";
     inline constexpr const char* envTo1 = "envto1";
     inline constexpr const char* envTo2 = "envto2";
+    inline constexpr const char* adsrAtk = "adsratk";
+    inline constexpr const char* adsrDec = "adsrdec";
+    inline constexpr const char* adsrSus = "adsrsus";
+    inline constexpr const char* adsrRel = "adsrrel";
+    inline constexpr const char* adsrThr = "adsrthr";
+    inline constexpr const char* adsrTrig = "adsrtrig";
+    inline constexpr const char* adsrTo1 = "adsrto1";
+    inline constexpr const char* adsrTo2 = "adsrto2";
+    constexpr int numSlots = 6;
+    inline juce::String slotSrc (int i) { return "m" + juce::String (i + 1) + "src"; }
+    inline juce::String slotDst (int i) { return "m" + juce::String (i + 1) + "dst"; }
+    inline juce::String slotAmt (int i) { return "m" + juce::String (i + 1) + "amt"; }
 }
 
 class FilterbankProcessor : public juce::AudioProcessor
@@ -58,13 +71,16 @@ public:
     juce::AudioProcessorValueTreeState apvts;
 
     // Fuer die Oberflaeche (Anzeige der Modulation)
-    std::atomic<float> lfoDisplay { 0.0f }, envDisplay { 0.0f };
+    std::atomic<float> lfoDisplay { 0.0f }, envDisplay { 0.0f }, adsrDisplay { 0.0f };
 
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
-    float get (const char* id) const { return apvts.getRawParameterValue (id)->load(); }
+    float get (const juce::String& id) const { return apvts.getRawParameterValue (id)->load(); }
 
     fb::Engine engine;
+    juce::dsp::Oversampling<float> oversampling { 2, 1, juce::dsp::Oversampling<float>::filterHalfBandPolyphaseIIR, true, false };
+    int maxBlock = 512;
+    int adsrStage = 0; float adsrLevel = 0.0f; bool adsrGate = false;
     double sr = 44100.0;
     double lfoPhase = 0.0, lastPhase = 0.0;
     float envState = 0.0f, shValue = 0.0f;

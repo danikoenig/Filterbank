@@ -37,6 +37,25 @@ FilterbankEditor::FilterbankEditor (FilterbankProcessor& p) : juce::AudioProcess
     envTo1 = &addKnob (ParamID::envTo1, "> FILTER 1", amtText);
     envTo2 = &addKnob (ParamID::envTo2, "> FILTER 2", amtText);
 
+    adsrAtk = &addKnob (ParamID::adsrAtk, "ATTACK", msText);
+    adsrDec = &addKnob (ParamID::adsrDec, "DECAY", msText);
+    adsrSus = &addKnob (ParamID::adsrSus, "SUSTAIN", pctText);
+    adsrRel = &addKnob (ParamID::adsrRel, "RELEASE", msText);
+    adsrThr = &addKnob (ParamID::adsrThr, "THRESHOLD", pctText);
+    adsrTo1 = &addKnob (ParamID::adsrTo1, "> FILTER 1", amtText);
+    adsrTo2 = &addKnob (ParamID::adsrTo2, "> FILTER 2", amtText);
+    for (int i = 0; i < ParamID::numSlots; ++i)
+    {
+        amtKnob[i] = &addKnob (ParamID::slotAmt (i).toRawUTF8(), "", amtText);
+        srcBox[i].addItemList ({ "LFO", "Envelope", "ADSR" }, 1);
+        dstBox[i].addItemList ({ "Off", "F1 Freq", "F2 Freq", "F1 Res", "F2 Res", "F1 Shape", "F2 Shape", "Drive", "Saturation", "Route", "Spread", "Output", "Mix" }, 1);
+        addAndMakeVisible (srcBox[i]); addAndMakeVisible (dstBox[i]);
+        slotAtt.push_back (std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, ParamID::slotSrc (i), srcBox[i]));
+        slotAtt.push_back (std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, ParamID::slotDst (i), dstBox[i]));
+    }
+    adsrTrig.addItemList ({ "Trigger: Input", "Trigger: LFO" }, 1);
+    addAndMakeVisible (adsrTrig);
+    trigAtt = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, ParamID::adsrTrig, adsrTrig);
     satType.addItemList ({ "Soft", "Tube", "Fold", "Hard" }, 1);
     noiseMode.addItemList ({ "No Input: Off", "No Input: Auto", "No Input: On" }, 1);
     lfoShape.addItemList ({ "Sine", "Tri", "Saw", "Square", "S&H" }, 1);
@@ -50,7 +69,7 @@ FilterbankEditor::FilterbankEditor (FilterbankProcessor& p) : juce::AudioProcess
     shapeAtt = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, ParamID::lfoShape, lfoShape);
     syncAtt  = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (proc.apvts, ParamID::lfoSync, lfoSync);
 
-    setSize (1366, 436);
+    setSize (1366, 622);
     startTimerHz (30);
 }
 
@@ -117,6 +136,26 @@ void FilterbankEditor::resized()
     lfoMeter = { lfoR.getRight() - 14, lfoR.getY() + 8, 6, bh - 16 };
     layoutKnobs (envR.withTrimmedTop (22), { envAtk, envRel, envTo1, envTo2 });
     envMeter = { envR.getRight() - 14, envR.getY() + 8, 6, bh - 16 };
+
+    // dritte Reihe: ADSR und Mod-Matrix
+    const int by3 = by + bh + 14, bh3 = 172;
+    juce::Rectangle<int> adsrR (16, by3, 640, bh3), matR (16 + 640 + gap, by3, getWidth() - 32 - 640 - gap, bh3);
+    sections.push_back ({ "ADSR", adsrR }); sections.push_back ({ "MOD MATRIX", matR });
+    auto aa = adsrR.withTrimmedTop (22);
+    adsrTrig.setBounds (aa.removeFromLeft (130).reduced (8, 8).withHeight (26));
+    layoutKnobs (aa.withTrimmedBottom (4), { adsrAtk, adsrDec, adsrSus, adsrRel, adsrThr, adsrTo1, adsrTo2 });
+    adsrMeter = { adsrR.getRight() - 14, adsrR.getY() + 8, 6, bh3 - 16 };
+    auto ma = matR.withTrimmedTop (26).reduced (8, 0);
+    const int cw = ma.getWidth() / 3, rh = ma.getHeight() / 2;
+    for (int i = 0; i < ParamID::numSlots; ++i)
+    {
+        auto cell = juce::Rectangle<int> (ma.getX() + (i % 3) * cw, ma.getY() + (i / 3) * rh, cw, rh).reduced (4, 2);
+        auto boxes = cell.removeFromLeft (cw - 100);
+        srcBox[i].setBounds (boxes.removeFromTop (28).reduced (0, 1));
+        dstBox[i].setBounds (boxes.removeFromTop (28).reduced (0, 1));
+        amtKnob[i]->s.setBounds (cell);
+        amtKnob[i]->name.setBounds (0, 0, 0, 0);
+    }
 }
 
 void FilterbankEditor::paint (juce::Graphics& g)
@@ -169,6 +208,7 @@ void FilterbankEditor::paint (juce::Graphics& g)
     };
     bar (lfoMeter, proc.lfoDisplay.load(), true);
     bar (envMeter, proc.envDisplay.load(), false);
+    bar (adsrMeter, proc.adsrDisplay.load(), false);
 }
 
 // Oranger Fensterrahmen wie bei den anderen Plugins (folgt der Rundung der Fensterecken)
