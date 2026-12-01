@@ -1,0 +1,3 @@
+Filterbank has been removed. Restart your DAW.
+
+Filterbank wurde entfernt. Starte deine DAW neu.

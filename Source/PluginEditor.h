@@ -1,0 +1,43 @@
+#pragma once
+#include "PluginProcessor.h"
+#include "Look.h"
+
+class FilterbankEditor : public juce::AudioProcessorEditor, private juce::Timer
+{
+public:
+    explicit FilterbankEditor (FilterbankProcessor&);
+    ~FilterbankEditor() override;
+    void paint (juce::Graphics&) override;
+    void paintOverChildren (juce::Graphics&) override;
+    void resized() override;
+
+private:
+    struct Knob
+    {
+        juce::Slider s { juce::Slider::RotaryHorizontalVerticalDrag, juce::Slider::TextBoxBelow };
+        juce::Label name;
+        std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> att;
+    };
+    struct Section { juce::String title; juce::Rectangle<int> r; };
+
+    Knob& addKnob (const char* id, const juce::String& label, std::function<juce::String (double)> fmt);
+    void layoutKnobs (juce::Rectangle<int> area, std::initializer_list<Knob*> ks);
+
+    FilterbankProcessor& proc;
+    FilterbankLookAndFeel look;
+    std::vector<std::unique_ptr<Knob>> knobs;
+    std::vector<Section> sections;
+    Knob *drive, *f1, *r1, *s1, *f2, *r2, *s2, *route, *spread, *satAmt, *mix, *out,
+         *lfoRate, *lfoTo1, *lfoTo2, *envAtk, *envRel, *envTo1, *envTo2;
+
+    juce::ComboBox satType, lfoDiv, lfoShape;
+    juce::TextButton lfoSync { "SYNC" };
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> satAtt, divAtt, shapeAtt;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> syncAtt;
+
+    juce::Rectangle<int> flowRow;
+    void timerCallback() override { repaint (lfoMeter); repaint (envMeter); }
+    juce::Rectangle<int> lfoMeter, envMeter;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (FilterbankEditor)
+};

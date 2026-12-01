@@ -1,0 +1,14 @@
+# Filterbank
+
+Breiter Stereo-Filter mit Distortion (macOS Apple Silicon, VST3, Audio Unit, CLAP). Von Dani Koenig.
+
+Signalfluss von links nach rechts: Input mit Drive, Filter 1, Serial/Parallel-Blend, Filter 2, Saturation, Mix und Output.
+
+- Zwei Filter, je von Lowpass ueber Bandpass bis Highpass, mit Resonanz
+- Serial/Parallel-Regler und Stereo-Spread (linker und rechter Kanal werden gegeneinander verstimmt)
+- Saturation mit vier Typen (Soft, Tube, Fold, Hard)
+- LFO mit Host-Tempo-Sync, Envelope Follower, je mit Amount auf beide Filter
+
+Installation: siehe INSTALL.txt. Build: GitHub Actions (siehe .github/workflows/build.yml).
+
+Test des DSP-Kerns: `g++ -std=c++17 -O2 -I Source -o enginetest tests/EngineTest.cpp && ./enginetest`

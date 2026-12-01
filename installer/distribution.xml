@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+    <title>Filterbank</title>
+    <welcome file="welcome.txt" mime-type="text/plain"/>
+    <conclusion file="conclusion.txt" mime-type="text/plain"/>
+    <options customize="never" require-scripts="false" hostArchitectures="arm64"/>
+    <domains enable_localSystem="true" enable_currentUserHome="false" enable_anywhere="false"/>
+    <volume-check>
+        <allowed-os-versions>
+            <os-version min="11.0"/>
+        </allowed-os-versions>
+    </volume-check>
+    <choices-outline>
+        <line choice="default">
+            <line choice="ch.danikoenig.filterbank.vst3"/>
+            <line choice="ch.danikoenig.filterbank.au"/>
+            <line choice="ch.danikoenig.filterbank.clap"/>
+        </line>
+    </choices-outline>
+    <choice id="default"/>
+    <choice id="ch.danikoenig.filterbank.vst3" visible="false">
+        <pkg-ref id="ch.danikoenig.filterbank.vst3"/>
+    </choice>
+    <choice id="ch.danikoenig.filterbank.au" visible="false">
+        <pkg-ref id="ch.danikoenig.filterbank.au"/>
+    </choice>
+    <choice id="ch.danikoenig.filterbank.clap" visible="false">
+        <pkg-ref id="ch.danikoenig.filterbank.clap"/>
+    </choice>
+    <pkg-ref id="ch.danikoenig.filterbank.clap" version="@VERSION@" onConclusion="none">FilterbankCLAP.pkg</pkg-ref>
+    <pkg-ref id="ch.danikoenig.filterbank.vst3" version="@VERSION@" onConclusion="none">FilterbankVST3.pkg</pkg-ref>
+    <pkg-ref id="ch.danikoenig.filterbank.au" version="@VERSION@" onConclusion="none">FilterbankAU.pkg</pkg-ref>
+</installer-gui-script>
