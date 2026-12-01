@@ -2,11 +2,13 @@
 #include "PluginProcessor.h"
 #include "Look.h"
 
-class FilterbankEditor : public juce::AudioProcessorEditor, private juce::Timer
+// Feste Zeichenflaeche (1366 x 622), wird vom Editor skaliert
+class FilterbankPanel : public juce::Component, private juce::Timer
 {
 public:
-    explicit FilterbankEditor (FilterbankProcessor&);
-    ~FilterbankEditor() override;
+    static constexpr int baseW = 1366, baseH = 622;
+    explicit FilterbankPanel (FilterbankProcessor&);
+    ~FilterbankPanel() override;
     void paint (juce::Graphics&) override;
     void paintOverChildren (juce::Graphics&) override;
     void resized() override;
@@ -46,5 +48,18 @@ private:
     void timerCallback() override { repaint (lfoMeter); repaint (envMeter); repaint (adsrMeter); }
     juce::Rectangle<int> lfoMeter, envMeter;
 
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (FilterbankPanel)
+};
+
+// Fenster: nur groesser ziehbar (nie kleiner als die Grundgroesse), alles waechst proportional mit
+class FilterbankEditor : public juce::AudioProcessorEditor
+{
+public:
+    explicit FilterbankEditor (FilterbankProcessor&);
+    void resized() override;
+
+private:
+    FilterbankProcessor& proc;
+    FilterbankPanel panel;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (FilterbankEditor)
 };

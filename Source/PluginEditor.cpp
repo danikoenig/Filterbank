@@ -11,7 +11,7 @@ static juce::String routeText (double v) { return v < 0.02 ? "Serial" : v > 0.98
 static juce::String spreadText (double v) { return (v > 0 ? "+" : "") + juce::String (v, 2) + " oct"; }
 static juce::String rateText (double v) { return juce::String (v, 2) + " Hz"; }
 
-FilterbankEditor::FilterbankEditor (FilterbankProcessor& p) : juce::AudioProcessorEditor (&p), proc (p)
+FilterbankPanel::FilterbankPanel (FilterbankProcessor& p) : proc (p)
 {
     setLookAndFeel (&look);
 
@@ -69,13 +69,13 @@ FilterbankEditor::FilterbankEditor (FilterbankProcessor& p) : juce::AudioProcess
     shapeAtt = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, ParamID::lfoShape, lfoShape);
     syncAtt  = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (proc.apvts, ParamID::lfoSync, lfoSync);
 
-    setSize (1366, 622);
+    setSize (baseW, baseH);
     startTimerHz (30);
 }
 
-FilterbankEditor::~FilterbankEditor() { setLookAndFeel (nullptr); }
+FilterbankPanel::~FilterbankPanel() { setLookAndFeel (nullptr); }
 
-FilterbankEditor::Knob& FilterbankEditor::addKnob (const char* id, const juce::String& label, std::function<juce::String (double)> fmt)
+FilterbankPanel::Knob& FilterbankPanel::addKnob (const char* id, const juce::String& label, std::function<juce::String (double)> fmt)
 {
     auto k = std::make_unique<Knob>();
     k->s.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 90, 18);
@@ -93,7 +93,7 @@ FilterbankEditor::Knob& FilterbankEditor::addKnob (const char* id, const juce::S
     return *knobs.back();
 }
 
-void FilterbankEditor::layoutKnobs (juce::Rectangle<int> a, std::initializer_list<Knob*> ks)
+void FilterbankPanel::layoutKnobs (juce::Rectangle<int> a, std::initializer_list<Knob*> ks)
 {
     const int n = (int) ks.size(); int i = 0;
     for (auto* k : ks)
@@ -104,7 +104,7 @@ void FilterbankEditor::layoutKnobs (juce::Rectangle<int> a, std::initializer_lis
     }
 }
 
-void FilterbankEditor::resized()
+void FilterbankPanel::resized()
 {
     sections.clear();
     constexpr int top = 62, h = 214, gap = 20;
@@ -158,7 +158,7 @@ void FilterbankEditor::resized()
     }
 }
 
-void FilterbankEditor::paint (juce::Graphics& g)
+void FilterbankPanel::paint (juce::Graphics& g)
 {
     g.setGradientFill (juce::ColourGradient (bgTop, 0.0f, 0.0f, bgBottom, 0.0f, (float) getHeight(), false));
     g.fillAll();
@@ -212,8 +212,27 @@ void FilterbankEditor::paint (juce::Graphics& g)
 }
 
 // Oranger Fensterrahmen wie bei den anderen Plugins (folgt der Rundung der Fensterecken)
-void FilterbankEditor::paintOverChildren (juce::Graphics& g)
+void FilterbankPanel::paintOverChildren (juce::Graphics& g)
 {
     g.setColour (orange);
     g.drawRoundedRectangle (getLocalBounds().toFloat().reduced (2.5f), 10.0f, 5.0f);
+}
+
+//==============================================================================
+FilterbankEditor::FilterbankEditor (FilterbankProcessor& p) : juce::AudioProcessorEditor (&p), proc (p), panel (p)
+{
+    addAndMakeVisible (panel);
+    constexpr int baseW = FilterbankPanel::baseW, baseH = FilterbankPanel::baseH;
+    setResizable (true, true);
+    setResizeLimits (baseW, baseH, baseW * 2, baseH * 2);
+    getConstrainer()->setFixedAspectRatio ((double) baseW / (double) baseH);
+    setSize (juce::jlimit (baseW, baseW * 2, proc.editorWidth), juce::jlimit (baseH, baseH * 2, (int) std::round (proc.editorWidth * (double) baseH / baseW)));
+}
+
+void FilterbankEditor::resized()
+{
+    const float s = (float) getWidth() / (float) FilterbankPanel::baseW;
+    panel.setTransform (juce::AffineTransform::scale (s));
+    panel.setBounds (0, 0, FilterbankPanel::baseW, FilterbankPanel::baseH);
+    proc.editorWidth = getWidth();
 }

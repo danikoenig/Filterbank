@@ -242,13 +242,14 @@ juce::AudioProcessorEditor* FilterbankProcessor::createEditor() { return new Fil
 
 void FilterbankProcessor::getStateInformation (juce::MemoryBlock& dest)
 {
+    apvts.state.setProperty ("editorWidth", editorWidth, nullptr);
     if (auto xml = apvts.copyState().createXml()) copyXmlToBinary (*xml, dest);
 }
 
 void FilterbankProcessor::setStateInformation (const void* data, int size)
 {
     if (auto xml = getXmlFromBinary (data, size))
-        if (xml->hasTagName (apvts.state.getType())) apvts.replaceState (juce::ValueTree::fromXml (*xml));
+        if (xml->hasTagName (apvts.state.getType())) { apvts.replaceState (juce::ValueTree::fromXml (*xml)); editorWidth = juce::jlimit (1366, 2732, (int) apvts.state.getProperty ("editorWidth", 1366)); }
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new FilterbankProcessor(); }

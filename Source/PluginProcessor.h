@@ -69,6 +69,7 @@ public:
     void setStateInformation (const void*, int) override;
 
     juce::AudioProcessorValueTreeState apvts;
+    int editorWidth = 1366;   // gespeicherte Fensterbreite (Hoehe folgt dem Seitenverhaeltnis)
 
     // Fuer die Oberflaeche (Anzeige der Modulation)
     std::atomic<float> lfoDisplay { 0.0f }, envDisplay { 0.0f }, adsrDisplay { 0.0f };
