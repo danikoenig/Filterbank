@@ -99,7 +99,8 @@ namespace fb
                 float* x = data[c];
                 for (int i = 0; i < n; ++i)
                 {
-                    const float dry = x[i];
+                    float dry = x[i];
+                    if (! std::isfinite (dry)) dry = 0.0f;   // NaN/Inf wuerde Filter und Rueckkopplung dauerhaft vergiften
                     const float dAmt = std::min (1.0f, p.driveDb / 6.0f);          // bei 0 dB Drive voellig sauber, ab 6 dB voll gesaettigt
                     float s = (1.0f - dAmt) * dry + dAmt * std::tanh (dry * drive) * driveComp;
                     s += p.noise * 0.5f * st.white();                       // internes Rauschen (Sherman ohne Input)

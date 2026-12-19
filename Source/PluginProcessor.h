@@ -81,6 +81,7 @@ private:
     fb::Engine engine;
     juce::dsp::Oversampling<float> oversampling { 2, 1, juce::dsp::Oversampling<float>::filterHalfBandPolyphaseIIR, true, false };
     int maxBlock = 512;
+    std::vector<float> peaks;   // Spitzenwerte je Teilblock (Scratch, in prepareToPlay reserviert)
     int adsrStage = 0; float adsrLevel = 0.0f; bool adsrGate = false;
     double sr = 44100.0;
     double lfoPhase = 0.0, lastPhase = 0.0;

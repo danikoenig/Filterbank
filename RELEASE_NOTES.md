@@ -1,4 +1,11 @@
-# Filterbank v1.1.0
+# Filterbank v1.1.1
+
+- **Fix:** NaN or Inf at the input no longer poisons the plug-in permanently (it was silent until a restart or Erase). Such samples are now treated as silence
+- **Fix:** no memory allocation in the audio thread any more (could cause rare dropouts at small buffer sizes)
+
+---
+
+Vorher (v1.1.0):
 
 Fenster laesst sich jetzt vergroessern (Ecke ziehen), nie unter die Startgroesse. Alles waechst proportional mit, die Grösse wird im Projekt gespeichert.
 

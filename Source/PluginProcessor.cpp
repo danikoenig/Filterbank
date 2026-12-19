@@ -75,6 +75,7 @@ void FilterbankProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     sr = sampleRate;
     maxBlock = juce::jmax (64, samplesPerBlock);
     oversampling.initProcessing ((size_t) maxBlock);
+    peaks.reserve ((size_t) (maxBlock / 32 + 2));
     oversampling.reset();
     setLatencySamples (juce::roundToInt (oversampling.getLatencyInSamples()));
     engine.prepare (sampleRate * 2.0);   // der Kern laeuft mit doppelter Abtastrate (weniger Aliasing bei Drive und Saturation)
@@ -150,7 +151,7 @@ void FilterbankProcessor::processBlock (juce::AudioBuffer<float>& buf, juce::Mid
         const int len = juce::jmin (maxBlock, n - c0);
         // Eingangspegel je Teilblock vor dem Oversampling (fuer Envelope Follower und ADSR-Trigger)
         juce::dsp::AudioBlock<float> blk (buf.getArrayOfWritePointers(), (size_t) numCh, (size_t) c0, (size_t) len);
-        std::vector<float> peaks ((size_t) ((len + sub - 1) / sub), 0.0f);
+        peaks.assign ((size_t) ((len + sub - 1) / sub), 0.0f);   // Kapazitaet ist in prepareToPlay reserviert: keine Allokation im Audio-Thread
         for (int s = 0; s < (int) peaks.size(); ++s)
             for (int ch = 0; ch < numCh; ++ch)
                 peaks[(size_t) s] = juce::jmax (peaks[(size_t) s], buf.getMagnitude (ch, c0 + s * sub, juce::jmin (sub, len - s * sub)));
