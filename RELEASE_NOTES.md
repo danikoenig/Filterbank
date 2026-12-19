@@ -1,4 +1,10 @@
-# Filterbank v1.1.1
+# Filterbank v1.1.2
+
+- **Output safety:** nothing leaves the plug-in above 0 dBFS any more. Below -1 dBFS the signal is untouched (bit-identical); above that it is pushed softly toward 0 dBFS, with no latency. Protects ears and speakers when resonance, drive or feedback run away
+
+---
+
+Vorher (v1.1.1):
 
 - **Fix:** NaN or Inf at the input no longer poisons the plug-in permanently (it was silent until a restart or Erase). Such samples are now treated as silence
 - **Fix:** no memory allocation in the audio thread any more (could cause rare dropouts at small buffer sizes)

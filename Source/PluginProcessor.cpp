@@ -1,4 +1,5 @@
 #include "PluginProcessor.h"
+#include "Safety.h"
 #include "PluginEditor.h"
 
 static const char* kDivNames[] = { "1/1", "1/2", "1/4", "1/8", "1/16", "1/4 T", "1/8 T", "1/4 .", "1/8 ." };
@@ -236,6 +237,9 @@ void FilterbankProcessor::processBlock (juce::AudioBuffer<float>& buf, juce::Mid
             lfoDisplay.store (lfo); envDisplay.store (envState); adsrDisplay.store (adsrLevel);
         }
         oversampling.processSamplesDown (blk);
+        for (int ch = 0; ch < numCh; ++ch)   // Sicherung: nichts ueber 0 dBFS am Ausgang
+            for (int i = 0; i < len; ++i)
+                blk.getChannelPointer ((size_t) ch)[i] = safety::process (blk.getChannelPointer ((size_t) ch)[i]);
     }
 }
 
